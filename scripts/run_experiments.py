@@ -150,7 +150,7 @@ def exp_m():
 
 
 def exp_gauss():
-    """Lọc Gaussian (op = 1): các ảnh của exp_d ở P = 1, 2, 4; nhiều khung liên tiếp đổi chế độ Mean, Gaussian, Mean
+    """Lọc Gaussian (op = 1): các ảnh của exp_d ở P = 1, 2, 4, 8; nhiều khung liên tiếp đổi chế độ Mean, Gaussian, Mean
     không reset, có và không có nguồn ngắt quãng; một ca băng thông thấp B = 2 kèm ngắt quãng.
     Báo tổng riêng, không cộng vào tổng kiểm 61 lượt của lọc trung bình."""
     rows = []
@@ -160,7 +160,7 @@ def exp_gauss():
             continue
         img = S.make_image(kind, w, h)
         ref = S.golden(img, 1)
-        for p in (1, 2, 4):
+        for p in LANES:
             res, st = S.simulate(img, p, tag="ga", op=1)
             bad, mx, mean = S.compare(res, ref)
             rows.append({"kind": "anh", "image": kind, "group": group, "w": w, "h": h, "p": p, "pixels": int(ref.size),
@@ -179,7 +179,7 @@ def exp_gauss():
         rows.append(m)
         print("GA doi_che_do", p, b, stall, "bad", bad, "sc_err", st["sc_err"], flush=True)
 
-    for p in (1, 2, 4):
+    for p in LANES:
         for stall in (0, 50):
             run(p, stall)
     run(4, 50, b=2)

@@ -1,4 +1,6 @@
 """Ảnh chuẩn (SciPy), sinh ảnh thử và chạy mô phỏng Icarus Verilog cho bộ lọc 3x3 SIMD (trung bình hoặc Gaussian)."""
+import argparse
+import math
 import os
 import re
 import subprocess
@@ -132,3 +134,65 @@ def compare(res, ref):
     if d.size == 0:
         return 0, 0, 0.0
     return int((d != 0).sum()), int(d.max()), float(d.mean())
+
+
+def _save_frames_hex(path, frames):
+    out_path = Path(path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    flat = np.concatenate([fr.ravel() for fr in frames]) if frames else np.array([], dtype=np.uint8)
+    if flat.size == 0:
+        out_path.write_text("")
+    else:
+        write_hex(out_path, flat)
+
+
+def _main():
+    """Sinh ảnh chuẩn SciPy (.hex) từ file đầu vào, không chạy lại Verilog."""
+    ap = argparse.ArgumentParser(
+        description="Sinh ảnh chuẩn SciPy (.hex) từ file đầu vào.",
+        epilog="Ví dụ:\n"
+               "  python scripts/simd_sim.py input/01_hn_256.hex --ref output/01_hn_254_scipy.hex\n"
+               "  python scripts/simd_sim.py input/05_rect_256x128.hex --w 256 --h 128 --ref output/05_rect_254x126_scipy.hex\n"
+               "  python scripts/simd_sim.py input/08_2f_hn_256.hex --f 2 --ops 0 1 --ref output/08_2f_hn_254_scipy.hex",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    ap.add_argument("hex_file", help="đường dẫn file .hex đầu vào")
+    ap.add_argument("--w", type=int, help="chiều rộng ảnh (tự suy nếu mỗi khung vuông)")
+    ap.add_argument("--h", type=int, help="chiều cao ảnh (tự suy nếu mỗi khung vuông)")
+    ap.add_argument("--f", type=int, default=1, help="số khung liên tiếp trong file (mặc định 1)")
+    ap.add_argument("--ops", type=int, nargs="+", default=[0], choices=[0, 1],
+                    help="phép lọc cho từng khung: 0 trung bình, 1 Gaussian (truyền 1 số để dùng chung)")
+    ap.add_argument("--ref", help="đường dẫn lưu file .hex ảnh chuẩn SciPy (mặc định output/<tên>_scipy.hex)")
+    args = ap.parse_args()
+
+    px = read_hex(args.hex_file)
+    if args.f < 1:
+        ap.error("--f phải >= 1")
+    if args.w and args.h:
+        w, h = args.w, args.h
+    else:
+        if px.size % args.f != 0:
+            ap.error(f"Tổng {px.size} pixel không chia hết cho {args.f} khung; hãy truyền --w và --h.")
+        per_frame = px.size // args.f
+        n = math.isqrt(per_frame)
+        if n * n != per_frame:
+            ap.error(f"Mỗi khung có {per_frame} pixel không phải ảnh vuông; hãy truyền --w và --h.")
+        w = h = n
+
+    if px.size != w * h * args.f:
+        ap.error(f"File có {px.size} pixel, không khớp {args.f} khung {w}x{h} ({w * h * args.f} pixel).")
+
+    ops = args.ops * args.f if len(args.ops) == 1 else args.ops
+    if len(ops) != args.f:
+        ap.error(f"Số lượng giá trị --ops ({len(ops)}) phải bằng 1 hoặc bằng số khung F={args.f}.")
+
+    imgs = list(px.reshape(args.f, h, w))
+    ow, oh = max(w - 2, 0), max(h - 2, 0)
+    refs = [golden(im, op) for im, op in zip(imgs, ops)]
+    ref_path = args.ref or str(ROOT / "output" / f"{Path(args.hex_file).stem}_scipy.hex")
+    _save_frames_hex(ref_path, refs)
+    print(f"SciPy: {args.hex_file} ({w}x{h}, F={args.f}, OPS={ops}) -> {ow}x{oh} | Đã ghi: {ref_path}")
+
+
+if __name__ == "__main__":
+    _main()
