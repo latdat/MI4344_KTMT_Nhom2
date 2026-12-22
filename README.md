@@ -64,8 +64,8 @@ sudo apt install iverilog
 Chạy tất cả lệnh ở thư mục gốc của kho mã.
 
 ```bash
-git clone https://github.com/latdat/Kien_truc_may_tinh_test.git
-cd Kien_truc_may_tinh_test
+git clone https://github.com/latdat/MI4344_KTMT_Nhom2.git
+cd MI4344_KTMT_Nhom2
 pip install -r requirements.txt
 ```
 
