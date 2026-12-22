@@ -30,14 +30,13 @@ Mọi số liệu đo bằng mô phỏng Icarus Verilog ở cùng chu kỳ xung 
 | `scripts/` | `simd_sim.py` (ảnh chuẩn SciPy, chuyển `.hex` và trình chạy mô phỏng), `run_experiments.py`, `thu_tham_so.py`, `demo_dau_vao.py`, `xem_hex.py`, `danh_gia_sar.py`, `prepare_sar_data.py` |
 | `report_tools/` | Các script hỗ trợ dựng báo cáo, slide và vẽ hình minh họa (`build_thesis.py`, `build_slides.py`, `slide_kit.py`, `check_slides.py`, `export_pptx_pdf.ps1`, `make_*.py`). Thư mục này bị `.gitignore` loại khỏi bản clone sạch. |
 | `demo/` | Demo hệ thống bằng Icarus Verilog thuần: `in_8x8.hex`, `exp_8x8.hex` (do SciPy tính sẵn) và `filelist.f` (danh sách file RTL và `tb_top.v`) |
-| `input/` | 38 file `.hex` đầu vào cục bộ, gồm ảnh SAR, ảnh không vuông, nhiều khung, đa lane/stall và các ca biên. Thư mục này không có trong bản clone sạch. |
-| `output/` | 2 file `.hex` kết quả cục bộ và `README.md`. |
-| `output_test/` | 22 file `.hex` kết quả cục bộ sau khi chạy Verilog. |
+| `input/` | 38 file `.hex` đầu vào, gồm ảnh SAR, ảnh không vuông, nhiều khung, đa lane/stall và các ca biên; mô tả từng file ở `input/README.md` |
+| `output/` | Nơi ghi kết quả khi chạy demo, không nằm trong kho (tự tạo như ở mục Bắt đầu nhanh) |
 | `results/` | Kết quả thô (`exp_*.json`) và các bảng đã sinh (`tables.md`) |
 | `Do_an_SIMD_Verilog.pdf`, `.docx` | Báo cáo (bản PDF và bản Word), lề trái 3,5 cm để đóng gáy |
 | `Do_an_SIMD_Verilog_can_giua.pdf`, `.docx` | Cùng nội dung, lề trái và phải bằng nhau (3,0 cm) |
 
-Kho không chứa `danh_gia_sar.py`, `prepare_sar_data.py`, `report_tools/`, `input/`, `output/` và `output_test/`. Các lệnh dùng những tệp này không chạy được từ bản clone sạch.
+Kho không chứa `danh_gia_sar.py`, `prepare_sar_data.py`, `report_tools/` và ảnh SAR trong `data/`. Các lệnh dùng những tệp này không chạy được từ bản clone sạch.
 
 Module `top` có ba tham số: `P` (số lane), `W` và `H` (kích thước ảnh), với `W` chia hết cho `P`. Đầu vào `in_pixels` rộng 8·P bit, mỗi chu kỳ có `in_valid = 1` là một từ gồm P pixel liên tiếp của một dòng ảnh. Đầu vào `op_mode` (1 bit, đi kèm từng từ) chọn phép lọc cho từ đó: 0 lọc trung bình, 1 lọc Gaussian; chỉ nên đổi giữa các khung ảnh, không đổi giữa một khung. Đầu ra `out_valid[s]` báo lane `s` có pixel hợp lệ; ảnh ra có kích thước (W−2)×(H−2) theo thứ tự từng dòng.
 
@@ -69,10 +68,11 @@ cd MI4344_KTMT_Nhom2
 pip install -r requirements.txt
 ```
 
-Tạo thư mục `build/` một lần (thư mục này không nằm trong kho; các script Python tự tạo, nhưng lệnh `iverilog -o build/...` gõ trực tiếp thì không):
+Tạo hai thư mục `build/` và `output/` một lần (chúng không nằm trong kho; các script Python tự tạo, nhưng lệnh `iverilog -o build/...` gõ trực tiếp thì không):
 
 ```bash
 mkdir build
+mkdir output
 ```
 
 Chi tiết lệnh chạy cho từng tình huống xem ở mục **Hướng dẫn demo theo từng trường hợp** bên dưới.
@@ -110,7 +110,7 @@ python scripts/xem_hex.py build/demo_out.hex --w 6 --h 6 --frame 1   # khung 1: 
 
 ### Trường hợp 2: Demo chạy Verilog từ `input/` ra `output/` (đầy đủ các tình huống từ ảnh SAR thật)
 
-Phần này dùng các tệp cục bộ trong `input/` và `output/`, không có trong bản clone sạch. Các ảnh SAR được chuẩn bị bằng `scripts/prepare_sar_data.py`, script này yêu cầu cả hai tùy chọn `--hanoi` và `--coast`; mã sản phẩm trong docstring là `S1D_IW_GRDH_1SDV_20260807T110536_20260807T110601_004019_0074F3_4E0D` và `S1D_IW_GRDH_1SDV_20260726T110510_20260726T110535_003844_006ED6_C179`.
+Phần này đọc ảnh từ `input/` và ghi kết quả vào `output/`. Các ảnh SAR được cắt và chuẩn hóa về 8 bit từ hai sản phẩm Sentinel-1 `S1D_IW_GRDH_1SDV_20260807T110536_20260807T110601_004019_0074F3_4E0D` và `S1D_IW_GRDH_1SDV_20260726T110510_20260726T110535_003844_006ED6_C179`.
 
 Các file được đặt tên gọn theo quy ước `<stt>_<loai_ca>_<kich_thuoc>.hex` (`hn`: Hà Nội, `ss`: Sầm Sơn, `rect`: không vuông, `2f`/`3f`: nhiều khung, `edge`: ca biên).
 
