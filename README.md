@@ -34,9 +34,10 @@ Mọi số liệu đo bằng mô phỏng Icarus Verilog ở cùng chu kỳ xung 
 | `output/` | 2 file `.hex` kết quả cục bộ và `README.md`. |
 | `output_test/` | 22 file `.hex` kết quả cục bộ sau khi chạy Verilog. |
 | `results/` | Kết quả thô (`exp_*.json`) và các bảng đã sinh (`tables.md`) |
-| `Do_an_SIMD_Verilog.pdf` | Báo cáo |
+| `Do_an_SIMD_Verilog.pdf`, `.docx` | Báo cáo (bản PDF và bản Word), lề trái 3,5 cm để đóng gáy |
+| `Do_an_SIMD_Verilog_can_giua.pdf`, `.docx` | Cùng nội dung, lề trái và phải bằng nhau (3,0 cm) |
 
-Trong working tree hiện tại, `xem_hex.py` là tệp chưa được Git theo dõi, còn `danh_gia_sar.py` và `prepare_sar_data.py` cùng `report_tools/`, `input/`, `output/` và `output_test/` bị `.gitignore` loại khỏi kho. Các lệnh dùng những tệp này cần bản working tree có sẵn chúng, bản clone sạch không có các tệp đó.
+Kho không chứa `danh_gia_sar.py`, `prepare_sar_data.py`, `report_tools/`, `input/`, `output/` và `output_test/`. Các lệnh dùng những tệp này không chạy được từ bản clone sạch.
 
 Module `top` có ba tham số: `P` (số lane), `W` và `H` (kích thước ảnh), với `W` chia hết cho `P`. Đầu vào `in_pixels` rộng 8·P bit, mỗi chu kỳ có `in_valid = 1` là một từ gồm P pixel liên tiếp của một dòng ảnh. Đầu vào `op_mode` (1 bit, đi kèm từng từ) chọn phép lọc cho từ đó: 0 lọc trung bình, 1 lọc Gaussian; chỉ nên đổi giữa các khung ảnh, không đổi giữa một khung. Đầu ra `out_valid[s]` báo lane `s` có pixel hợp lệ; ảnh ra có kích thước (W−2)×(H−2) theo thứ tự từng dòng.
 
@@ -109,7 +110,7 @@ python scripts/xem_hex.py build/demo_out.hex --w 6 --h 6 --frame 1   # khung 1: 
 
 ### Trường hợp 2: Demo chạy Verilog từ `input/` ra `output/` (đầy đủ các tình huống từ ảnh SAR thật)
 
-Phần này dùng các tệp cục bộ trong `input/`, `output/` và `scripts/xem_hex.py`, không có trong bản clone sạch. Các ảnh SAR được chuẩn bị bằng `scripts/prepare_sar_data.py`, script này yêu cầu cả hai tùy chọn `--hanoi` và `--coast`; mã sản phẩm trong docstring là `S1D_IW_GRDH_1SDV_20260807T110536_20260807T110601_004019_0074F3_4E0D` và `S1D_IW_GRDH_1SDV_20260726T110510_20260726T110535_003844_006ED6_C179`.
+Phần này dùng các tệp cục bộ trong `input/` và `output/`, không có trong bản clone sạch. Các ảnh SAR được chuẩn bị bằng `scripts/prepare_sar_data.py`, script này yêu cầu cả hai tùy chọn `--hanoi` và `--coast`; mã sản phẩm trong docstring là `S1D_IW_GRDH_1SDV_20260807T110536_20260807T110601_004019_0074F3_4E0D` và `S1D_IW_GRDH_1SDV_20260726T110510_20260726T110535_003844_006ED6_C179`.
 
 Các file được đặt tên gọn theo quy ước `<stt>_<loai_ca>_<kich_thuoc>.hex` (`hn`: Hà Nội, `ss`: Sầm Sơn, `rect`: không vuông, `2f`/`3f`: nhiều khung, `edge`: ca biên).
 
