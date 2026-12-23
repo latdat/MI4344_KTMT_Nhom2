@@ -1,16 +1,12 @@
-# Tệp sinh ra khi chạy mô phỏng và dựng báo cáo
+# File sinh ra khi chạy mô phỏng
 build/
-build_thesis/
-__pycache__/
-*.pyc
+output/
 *.vcd
 *.vvp
 
-# Dữ liệu ảnh thật: không đưa vào kho mã (dung lượng lớn)
-data/*
-!data/README.md
-
-# Môi trường ảo Python
+# Python
+__pycache__/
+*.pyc
 .venv/
 venv/
 
@@ -19,26 +15,3 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
-
-# Không đưa lên kho: tài liệu nội bộ, slide, hình, công cụ dựng báo cáo/slide, chuẩn bị ảnh thật
-docs/
-Bao_cao/
-figures/
-data/
-report_tools/
-results/sar_eval.json
-scripts/make_wave_vcd.py
-scripts/gtkwave/
-scripts/prepare_sar_data.py
-scripts/danh_gia_sar.py
-scripts/so_voi_thu_vien.py
-results/so_thu_vien.json
-
-# Báo cáo: chỉ giữ bản PDF chính Do_an_SIMD_Verilog.pdf
-*.docx
-Do_an_SIMD_Verilog_can_giua.pdf
-
-# Kết quả chạy demo và ghi chú cá nhân
-/output/
-/output_test/
-/Test.txt

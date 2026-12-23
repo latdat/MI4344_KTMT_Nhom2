@@ -1,4 +1,10 @@
-"""Chạy các thí nghiệm A, C, D, E, kiểm chứng mở rộng (V), phép thử đối chứng (M), biên (G) và lọc Gaussian (GA); ghi results/*.json."""
+"""Chạy các thí nghiệm của báo cáo bằng Icarus Verilog và ghi số liệu vào results/*.json.
+
+Chạy tất cả:        python scripts/run_experiments.py
+Chạy một phần:      python scripts/run_experiments.py ac e
+Tên thí nghiệm: d (từng ảnh), ac (số lane và kích thước ảnh), e (tốc độ cấp dữ liệu), v (ngắt quãng, nhiều khung),
+g (ca biên), ga (Gaussian và đổi bộ lọc), m (chèn lỗi).
+"""
 import json
 import shutil
 import sys
@@ -10,7 +16,7 @@ import simd_sim as S
 
 OUT = S.ROOT / "results"
 OUT.mkdir(exist_ok=True)
-LANES = [1, 2, 4, 8]          # 8 lane là phần mở rộng (mức 3)
+LANES = [1, 2, 4, 8]
 
 
 def metrics(st, p):
@@ -28,11 +34,11 @@ D_CASES = [("gradient", 64, 64, "gia_lap"), ("checker", 64, 64, "gia_lap"), ("no
 
 
 def exp_d():
-    """Correctness: nhiều loại ảnh, nhiều kích thước, mọi cấu hình lane. Có cả tự kiểm trong testbench."""
+    """Tính đúng đắn của lọc trung bình: nhiều loại ảnh, nhiều kích thước, mọi cấu hình lane."""
     rows = []
     for kind, w, h, group in D_CASES:
         if group == "sar_that" and not (S.ROOT / "data" / f"{kind}_{w}.npy").exists():
-            print("D bỏ qua (không có ảnh SAR trong data/):", kind, w, h, flush=True)
+            print("D bỏ qua ảnh Sentinel-1", kind, w, h, flush=True)
             continue
         img = S.make_image(kind, w, h)
         ref = S.golden(img)
@@ -47,7 +53,7 @@ def exp_d():
 
 
 def exp_a_c():
-    """Scaling theo lane (A, ảnh 256x256) và theo kích thước ảnh (C); cùng một vòng chạy."""
+    """Số chu kỳ theo số lane và theo kích thước ảnh."""
     rows = []
     for n in [64, 256, 512, 1024]:
         img = S.make_image("noise", n, n)
@@ -62,7 +68,7 @@ def exp_a_c():
 
 
 def exp_e():
-    """Giới hạn băng thông vào: cấp B pixel mỗi chu kỳ, B <= P, ảnh 256x256."""
+    """Giới hạn tốc độ cấp dữ liệu: cấp B pixel mỗi chu kỳ, B <= P, ảnh 256x256."""
     img = S.make_image("noise", 256, 256)
     ref = S.golden(img)
     plan = {2: [1, 2], 4: [1, 2, 3, 4], 8: [1, 2, 4, 6, 8]}
@@ -79,7 +85,7 @@ def exp_e():
 
 
 def exp_v():
-    """Kiểm chứng mở rộng: (1) stall ngẫu nhiên, (2) nhiều khung liên tiếp, (3) kết hợp băng thông thấp và stall."""
+    """(1) Nguồn ngắt quãng ngẫu nhiên, (2) nhiều khung liên tiếp, (3) vừa cấp chậm vừa ngắt quãng."""
     rows = []
 
     def run(label, kinds, p, b=None, stall=0, size=64):
@@ -151,12 +157,11 @@ def exp_m():
 
 def exp_gauss():
     """Lọc Gaussian (op = 1): các ảnh của exp_d ở P = 1, 2, 4, 8; nhiều khung liên tiếp đổi chế độ Mean, Gaussian, Mean
-    không reset, có và không có nguồn ngắt quãng; một ca băng thông thấp B = 2 kèm ngắt quãng.
-    Báo tổng riêng, không cộng vào tổng kiểm 61 lượt của lọc trung bình."""
+    không reset, có và không có nguồn ngắt quãng; một ca băng thông thấp B = 2 kèm ngắt quãng."""
     rows = []
     for kind, w, h, group in D_CASES:
         if group == "sar_that" and not (S.ROOT / "data" / f"{kind}_{w}.npy").exists():
-            print("GA bỏ qua (không có ảnh SAR trong data/):", kind, w, h, flush=True)
+            print("GA bỏ qua ảnh Sentinel-1", kind, w, h, flush=True)
             continue
         img = S.make_image(kind, w, h)
         ref = S.golden(img, 1)
@@ -188,7 +193,7 @@ def exp_gauss():
 
 def exp_g():
     """Biên: ảnh rất nhỏ, W = P, ảnh không có pixel ra (W = 2 hoặc H = 2).
-    Đạt khi không pixel sai, không thừa, đủ (W-2)(H-2) pixel ra. Không tính vào tổng kiểm 61 lượt."""
+    Đạt khi không pixel sai, không thừa, đủ (W-2)(H-2) pixel ra."""
     cases = [  # (nhóm, W, H, P)
         ("nho", 3, 3, 1), ("nho", 4, 3, 1), ("nho", 4, 3, 2), ("nho", 6, 5, 2), ("nho", 6, 5, 3),
         ("w_bang_p", 4, 3, 4), ("w_bang_p", 4, 4, 4), ("w_bang_p", 3, 3, 3), ("w_bang_p", 2, 6, 2),

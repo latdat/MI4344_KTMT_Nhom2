@@ -4,10 +4,14 @@ import math
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
 from scipy.signal import convolve2d
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")  # chữ tiếng Việt khi chuyển hướng đầu ra trên Windows
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
@@ -19,7 +23,7 @@ K_GAUSS = np.array([[1, 2, 1], [2, 4, 2], [1, 2, 1]], dtype=np.int32)
 
 
 def make_image(kind, w, h, seed=2026):
-    """Ảnh xám 8 bit h x w. Các loại: gradient, checker, noise, zero, full, speckle, hoặc ảnh SAR thật trong data/."""
+    """Ảnh xám 8 bit h x w. Các loại: gradient, checker, noise, zero, full, speckle, hoặc ảnh Sentinel-1 nếu có file data/<tên>_<cạnh>.npy."""
     sar_file = ROOT / "data" / f"{kind}_{w}.npy"
     if sar_file.exists():
         arr = np.load(sar_file)
@@ -50,9 +54,8 @@ def make_image(kind, w, h, seed=2026):
 def golden(img, op=0):
     """Ảnh chuẩn để kiểm mạch, lấy từ thư viện SciPy (không tự viết phép lọc):
     scipy.signal.convolve2d với nhân 3x3, mode="valid" (chỉ giữ pixel đủ 8 lân cận, ảnh ra (h-2) x (w-2)); số nguyên
-    nên tổng chính xác. op = 0: nhân toàn 1, pixel ra = phần nguyên của tổng chia 9 (định nghĩa của đề bài);
-    op = 1: nhân Gaussian K_GAUSS, pixel ra = phần nguyên của tổng chia 16.
-    scripts/so_voi_thu_vien.py kiểm chéo thêm bằng OpenCV."""
+    nên tổng chính xác. op = 0: nhân toàn 1, pixel ra = phần nguyên của tổng chia 9;
+    op = 1: nhân Gaussian K_GAUSS, pixel ra = phần nguyên của tổng chia 16."""
     h, w = img.shape
     if h < 3 or w < 3:  # không có pixel ra (đúng thiết kế)
         return np.zeros((max(h - 2, 0), max(w - 2, 0)), dtype=np.uint8)

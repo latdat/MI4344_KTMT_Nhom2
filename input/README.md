@@ -1,84 +1,78 @@
-# Bộ file `.hex` đầu vào
+# Bộ ảnh thử
 
-Mỗi file là một ảnh xám 8 bit: **mỗi dòng một pixel** (hai chữ số hex), theo thứ tự từng hàng từ trên xuống; nếu có nhiều khung thì các khung nối tiếp nhau. Testbench `tb_top.v` đọc file bằng `+in=...`. Kích thước ảnh và số khung không nằm trong file, phải truyền qua `-Ptb_top.W`, `-Ptb_top.H`, `-Ptb_top.F`.
+Mỗi file là một ảnh xám 8 bit, mỗi dòng ghi một pixel dạng hai chữ số hex, theo thứ tự từng hàng từ trên xuống. File có nhiều khung thì các khung nối tiếp nhau. Kích thước ảnh và số khung không ghi trong file mà truyền qua các tham số `W`, `H`, `F` khi biên dịch.
 
-Mọi số liệu trong slide lấy lại được chỉ từ các file này: chạy `vvp` (mạch Verilog), và dùng `python scripts/simd_sim.py <file> --ref <ảnh chuẩn>` để sinh ảnh chuẩn SciPy so sánh. Lệnh chi tiết xem `README.md` ở thư mục gốc.
+## Ảnh Sentinel-1 và ảnh cắt từ Sentinel-1
 
-## Nhóm A. Bộ demo (01 đến 14)
+Ảnh gốc là hai sản phẩm Sentinel-1 GRD (ESA Copernicus), khu vực Hà Nội ngày 07/08/2026 và ven biển Sầm Sơn ngày 26/07/2026, đã cắt và đưa về thang 8 bit.
 
-| File | Nội dung | Kích thước | Khung |
-| :--- | :--- | :--- | :--- |
-| `01_hn_256.hex` | SAR Sentinel-1 Hà Nội | 256×256 | 1 |
-| `02_hn_512.hex` | SAR Sentinel-1 Hà Nội | 512×512 | 1 |
-| `03_ss_256.hex` | SAR Sentinel-1 Sầm Sơn | 256×256 | 1 |
-| `04_ss_512.hex` | SAR Sentinel-1 Sầm Sơn | 512×512 | 1 |
-| `05_rect_256x128.hex` | ảnh chữ nhật ngang, cắt từ `01` (hàng 64, cột 0) | 256×128 | 1 |
-| `06_rect_128x256.hex` | ảnh chữ nhật dọc, cắt từ `03` (hàng 0, cột 64) | 128×256 | 1 |
-| `07_rect_48x20.hex` | ảnh nhỏ không vuông, cắt từ `01` (hàng 100, cột 100) | 48×20 | 1 |
-| `08_2f_hn_256.hex` | 2 khung liên tiếp, cả hai là ảnh Hà Nội `01` | 256×256 | 2 |
-| `09_2f_hn_ss_256.hex` | 2 khung liên tiếp: Hà Nội `01` rồi Sầm Sơn `03` | 256×256 | 2 |
-| `10_3f_128x64.hex` | 3 khung liên tiếp | 128×64 | 3 |
-| `11_64x64.hex` | ảnh 64×64, cắt từ `03` (hàng 96, cột 96) | 64×64 | 1 |
-| `12_edge_3x3.hex`, `13_edge_4x4.hex`, `14_edge_4x2.hex` | ca biên, cắt từ `01` (hàng 120, cột 120) | 3×3, 4×4, 4×2 | 1 |
+| File | Nội dung | Kích thước | Số khung |
+| --- | --- | --- | --- |
+| `01_hn_256.hex`, `02_hn_512.hex` | Hà Nội | 256×256, 512×512 | 1 |
+| `03_ss_256.hex`, `04_ss_512.hex` | Sầm Sơn | 256×256, 512×512 | 1 |
+| `05_rect_256x128.hex` | Ảnh chữ nhật ngang | 256×128 | 1 |
+| `06_rect_128x256.hex` | Ảnh chữ nhật dọc | 128×256 | 1 |
+| `07_rect_48x20.hex` | Ảnh chữ nhật nhỏ | 48×20 | 1 |
+| `08_2f_hn_256.hex` | Ảnh Hà Nội lặp lại hai lần | 256×256 | 2 |
+| `09_2f_hn_ss_256.hex` | Hà Nội rồi Sầm Sơn | 256×256 | 2 |
+| `10_3f_128x64.hex` | Ba khung liên tiếp | 128×64 | 3 |
+| `11_64x64.hex` | Ảnh nhỏ | 64×64 | 1 |
+| `12_edge_3x3.hex`, `13_edge_4x4.hex`, `14_edge_4x2.hex` | Ca biên | 3×3, 4×4, 4×2 | 1 |
 
-Dùng cho slide `6.1`, `6.2` (demo).
+## Ảnh giả lập
 
-## Nhóm B. 14 ảnh của bảng kiểm "Kết quả đúng đắn" (slide `5.5`)
+| File | Nội dung | Kích thước | Số khung |
+| --- | --- | --- | --- |
+| `15_gradient_64.hex`, `21_gradient_48x20.hex` | Dốc sáng | 64×64, 48×20 | 1 |
+| `16_checker_64.hex` | Bàn cờ | 64×64 | 1 |
+| `17_noise_64.hex`, `20_noise_256.hex`, `25_noise_512.hex`, `26_noise_1024.hex` | Nhiễu ngẫu nhiên | 64×64 đến 1024×1024 | 1 |
+| `22_noise_48x20.hex`, `30_noise_32.hex` | Nhiễu ngẫu nhiên | 48×20, 32×32 | 1 |
+| `18_zero_64.hex`, `19_full_64.hex` | Toàn 0, toàn 255 | 64×64 | 1 |
+| `23_speckle_64.hex`, `24_speckle_256.hex` | Nền nhân nhiễu hạt (speckle) | 64×64, 256×256 | 1 |
+| `27_3f_grad_noise_speckle_64.hex` | Dốc sáng, nhiễu, nền nhân nhiễu | 64×64 | 3 |
+| `28_2f_noise_speckle_64.hex` | Nhiễu, nền nhân nhiễu | 64×64 | 2 |
+| `29_3f_noise_speckle_grad_64.hex` | Nhiễu, nền nhân nhiễu, dốc sáng | 64×64 | 3 |
+| `31_3f_noise_32.hex` | Nhiễu ngẫu nhiên | 32×32 | 3 |
+| `32_noise_3x3.hex` đến `38_noise_4x2.hex` | Ca biên, kích thước ghi trong tên file | 2×2 đến 6×5 | 1 |
 
-Chạy mỗi ảnh với `P = 1, 2, 4`, cả `OPS = 0` (trung bình) và `OPS = 1` (Gaussian): mọi lượt `sc_err = 0 extra = 0`; tổng pixel ra mỗi cấu hình lane là `802.984`.
+## Chạy mạch với một ảnh trong thư mục này
 
-| Nhóm | File | Nội dung | Kích thước |
-| :--- | :--- | :--- | :--- |
-| Giả lập (8) | `15_gradient_64.hex` | gradient | 64×64 |
-| | `16_checker_64.hex` | bàn cờ | 64×64 |
-| | `17_noise_64.hex` | nhiễu | 64×64 |
-| | `18_zero_64.hex` | toàn 0 | 64×64 |
-| | `19_full_64.hex` | toàn 255 | 64×64 |
-| | `20_noise_256.hex` | nhiễu | 256×256 |
-| | `21_gradient_48x20.hex` | gradient (không vuông) | 48×20 |
-| | `22_noise_48x20.hex` | nhiễu (không vuông) | 48×20 |
-| Nền nhân nhiễu (2) | `23_speckle_64.hex` | nền nhân nhiễu speckle | 64×64 |
-| | `24_speckle_256.hex` | nền nhân nhiễu speckle | 256×256 |
-| SAR thật (4) | `01_hn_256.hex`, `02_hn_512.hex`, `03_ss_256.hex`, `04_ss_512.hex` | Sentinel-1 (nhóm A) | 256 và 512 |
+Lấy ví dụ `05_rect_256x128.hex` với bộ lọc Gaussian. Trước hết tạo ảnh chuẩn bằng SciPy (cần Python, cài thư viện bằng `pip install -r requirements.txt`):
 
-Số pixel ra mỗi nhóm là tổng `(W−2)(H−2)`: giả lập `85.392`, nền nhân nhiễu `68.360`, SAR `649.232`.
+```bash
+python scripts/simd_sim.py input/05_rect_256x128.hex --w 256 --h 128 --f 1 --ops 1 --ref build/exp.hex
+```
 
-## Nhóm C. Điều kiện khó (slide `5.6`, `5.7`)
+Sau đó chạy mạch và so với ảnh chuẩn:
 
-| File | Nội dung | Khung | Dùng cho |
-| :--- | :--- | :--- | :--- |
-| `17_noise_64.hex`, `23_speckle_64.hex` | hai ảnh 64×64 | 1 | ngắt quãng 30 % và 70 %, `P = 1, 2, 4` |
-| `27_3f_grad_noise_speckle_64.hex` | gradient, nhiễu, nền nhân nhiễu (3 khung 64×64) | 3 | 3 khung liên tiếp, `STALL = 0` và `50`, `P = 1, 2, 4` |
-| `28_2f_noise_speckle_64.hex` | nhiễu, nền nhân nhiễu (2 khung 64×64) | 2 | `B = 2` kèm ngắt quãng 50 %, `P = 4` |
-| `29_3f_noise_speckle_grad_64.hex` | nhiễu, nền nhân nhiễu, gradient (3 khung 64×64) | 3 | đổi chế độ Mean, Gaussian, Mean (`OPS = 2`) |
+```bash
+iverilog -g2012 "-Ptb_top.P=4" "-Ptb_top.W=256" "-Ptb_top.H=128" "-Ptb_top.F=1" "-Ptb_top.OPS=1" -c demo/filelist.f -o build/run.vvp
+vvp build/run.vvp +in=input/05_rect_256x128.hex +exp=build/exp.hex +out=build/out.hex
+```
 
-## Nhóm D. Kích thước và hiệu năng (slide `5.12` đến `5.14`)
+Với file nhiều khung, `--ops` nhận một giá trị cho mỗi khung. Ví dụ `--f 3 --ops 0 1 0` tương ứng với `F=3` và `OPS=2`.
 
-| File | Nội dung | Kích thước |
-| :--- | :--- | :--- |
-| `17_noise_64.hex`, `20_noise_256.hex` | ảnh nhiễu | 64×64, 256×256 |
-| `25_noise_512.hex` | ảnh nhiễu | 512×512 |
-| `26_noise_1024.hex` | ảnh nhiễu (khoảng 3 MB) | 1024×1024 |
+## Kết quả mẫu
 
-## Nhóm E. Phép thử chèn lỗi (slide `5.8`)
+Mọi cấu hình dưới đây cho 0 pixel sai và 0 pixel thừa.
 
-| File | Nội dung | Khung |
-| :--- | :--- | :--- |
-| `30_noise_32.hex` | ảnh nhiễu 32×32 | 1 |
-| `31_3f_noise_32.hex` | 3 khung nhiễu 32×32 | 3 |
-
-## Nhóm F. Ca biên (slide `5.10`)
-
-| File | Kích thước |
-| :--- | :--- |
-| `32_noise_3x3.hex` | 3×3 |
-| `33_noise_4x3.hex` | 4×3 |
-| `34_noise_4x4.hex` | 4×4 |
-| `35_noise_6x5.hex` | 6×5 |
-| `36_noise_2x6.hex` | 2×6 |
-| `37_noise_2x2.hex` | 2×2 |
-| `38_noise_4x2.hex` | 4×2 |
-
-## Cách các file `15` đến `38` được tạo
-
-Bằng hàm `make_image(kind, w, h, seed)` trong `scripts/simd_sim.py` (ảnh nhiễu và nền nhân nhiễu có hạt giống cố định `2026`; trong file nhiều khung, khung thứ `i` dùng hạt giống `2026 + i`), rồi ghi bằng `write_hex`. Các file này không đổi nên chạy lại cho cùng kết quả.
+| File vào | P | W×H | F | OPS | Số pixel ra | Độ trễ | Tổng chu kỳ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `01_hn_256.hex` | 4 | 256×256 | 1 | 0 hoặc 1 | 64.516 | 134 | 16.390 |
+| `02_hn_512.hex` | 4 | 512×512 | 1 | 0 hoặc 1 | 260.100 | 262 | 65.542 |
+| `03_ss_256.hex` | 4 | 256×256 | 1 | 0 hoặc 1 | 64.516 | 134 | 16.390 |
+| `04_ss_512.hex` | 4 | 512×512 | 1 | 0 hoặc 1 | 260.100 | 262 | 65.542 |
+| `05_rect_256x128.hex` | 4 | 256×128 | 1 | 0 | 32.004 | 134 | 8.198 |
+| `06_rect_128x256.hex` | 4 | 128×256 | 1 | 0 | 32.004 | 70 | 8.198 |
+| `07_rect_48x20.hex` | 4 | 48×20 | 1 | 0 | 828 | 30 | 246 |
+| `08_2f_hn_256.hex` | 4 | 256×256 | 2 | 2 | 129.032 | 134 | 32.774 |
+| `09_2f_hn_ss_256.hex` | 4 | 256×256 | 2 | 0 | 129.032 | 134 | 32.774 |
+| `10_3f_128x64.hex` | 4 | 128×64 | 3 | 2 | 23.436 | 70 | 6.150 |
+| `11_64x64.hex` | 1 | 64×64 | 1 | 0 | 3.844 | 136 | 4.102 |
+| `11_64x64.hex` | 2 | 64×64 | 1 | 0 | 3.844 | 71 | 2.054 |
+| `11_64x64.hex` | 4 | 64×64 | 1 | 0 | 3.844 | 38 | 1.030 |
+| `11_64x64.hex` | 8 | 64×64 | 1 | 0 | 3.844 | 22 | 518 |
+| `11_64x64.hex` (B = 2, STALL = 30) | 4 | 64×64 | 1 | 0 | 3.844 | 97 | 2.864 |
+| `12_edge_3x3.hex` | 1 | 3×3 | 1 | 0 | 1 | 14 | 15 |
+| `13_edge_4x4.hex` | 4 | 4×4 | 1 | 0 | 4 | 8 | 10 |
+| `14_edge_4x2.hex` | 4 | 4×2 | 1 | 0 | 0 | không có | không có |

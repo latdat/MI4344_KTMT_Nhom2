@@ -1,4 +1,4 @@
-// Bộ lọc trung bình 3x3 SIMD P lane. Nhận P pixel liên tiếp của một dòng mỗi lần in_valid = 1.
+// Bộ lọc 3x3 SIMD P lane (trung bình hoặc Gaussian). Nhận P pixel liên tiếp của một dòng mỗi lần in_valid = 1.
 // Đầu ra: out_valid[s] báo lane s có pixel hợp lệ. Các pixel hợp lệ theo thứ tự lane tăng dần
 // và theo thời gian tạo thành ảnh ra (W-2) x (H-2) theo thứ tự raster.
 // op_mode chọn phép lọc cho từng từ vào (0 trung bình, 1 Gaussian), chung cho mọi lane.
