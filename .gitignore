@@ -37,3 +37,8 @@ results/so_thu_vien.json
 # Báo cáo: chỉ giữ bản PDF chính Do_an_SIMD_Verilog.pdf
 *.docx
 Do_an_SIMD_Verilog_can_giua.pdf
+
+# Kết quả chạy demo và ghi chú cá nhân
+/output/
+/output_test/
+/Test.txt
