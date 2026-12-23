@@ -33,3 +33,7 @@ scripts/prepare_sar_data.py
 scripts/danh_gia_sar.py
 scripts/so_voi_thu_vien.py
 results/so_thu_vien.json
+
+# Báo cáo: chỉ giữ bản PDF chính Do_an_SIMD_Verilog.pdf
+*.docx
+Do_an_SIMD_Verilog_can_giua.pdf
