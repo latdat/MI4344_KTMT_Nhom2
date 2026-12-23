@@ -33,7 +33,7 @@ Mọi số liệu đo bằng mô phỏng Icarus Verilog ở cùng chu kỳ xung 
 | `input/` | 38 file `.hex` đầu vào, gồm ảnh SAR, ảnh không vuông, nhiều khung, đa lane/stall và các ca biên; mô tả từng file ở `input/README.md` |
 | `output/` | Nơi ghi kết quả khi chạy demo, không nằm trong kho (tự tạo như ở mục Bắt đầu nhanh) |
 | `results/` | Kết quả thô (`exp_*.json`) và các bảng đã sinh (`tables.md`) |
-| `Do_an_SIMD_Verilog.pdf` | Báo cáo (bản PDF), lề trái 3,5 cm để đóng gáy |
+| `Do_an_SIMD_Verilog.pdf` | Báo cáo cuối kỳ (bản PDF) |
 
 Kho không chứa `danh_gia_sar.py`, `prepare_sar_data.py`, `report_tools/` và ảnh SAR trong `data/`. Các lệnh dùng những tệp này không chạy được từ bản clone sạch.
 
